@@ -12,7 +12,7 @@ class SettingsStore(private val context: Context) {
     private val prefs = context.getSharedPreferences("agpaylas_prefs", Context.MODE_PRIVATE)
 
     companion object {
-        const val APP_VERSION = "1.0.2"
+        const val APP_VERSION = "1.0.3"
         const val PROTO_VERSION = 1
         const val DEFAULT_HTTP_PORT = 45455
         const val DISCOVERY_PORT = 45454

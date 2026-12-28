@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.DocumentsContract
+import android.provider.Settings
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
@@ -16,12 +17,14 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -405,20 +408,85 @@ class MainActivity : AppCompatActivity() {
 
     private fun checkUpdates(silent: Boolean) {
         scope.launch {
-            val res = withContext(Dispatchers.IO) { PeerClient.checkLatestRelease() }
-            if (res == null) {
-                if (!silent) toast(tr("Çevrimdışı veya güncelleme sunucusuna ulaşılamadı.", "Offline or server unreachable."))
+            val info = withContext(Dispatchers.IO) {
+                PeerClient.checkLatestAndroidUpdate(SettingsStore.APP_VERSION)
+            }
+            if (info == null) {
+                if (!silent) toast(tr("Güncel Android sürümünü kullanıyorsunuz.", "You are on the latest Android version."))
                 return@launch
             }
-            val (tag, url) = res
-            val clean = tag.removePrefix("v")
-            if (clean.isNotBlank() && clean != SettingsStore.APP_VERSION) {
-                toast(tr("Yeni sürüm mevcut: $tag", "New version available: $tag"))
-                if (!silent && url.isNotBlank()) {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle(tr("Güncelleme Mevcut (${info.tagName})", "Update Available (${info.tagName})"))
+                .setMessage(
+                    tr(
+                        "Yeni Android sürümü bulundu: ${info.apkName}\nUygulama içinden indirip kurmak ister misiniz?",
+                        "A new Android version is ready: ${info.apkName}\nDownload and install inside the app?"
+                    )
+                )
+                .setPositiveButton(tr("İndir ve Kur", "Download & Install")) { _, _ ->
+                    downloadAndInstallUpdate(info)
                 }
-            } else if (!silent) {
-                toast(tr("Güncel sürümü kullanıyorsunuz.", "You are up to date."))
+                .setNegativeButton(tr("Daha Sonra", "Later"), null)
+                .show()
+        }
+    }
+
+    private fun downloadAndInstallUpdate(info: PeerClient.AndroidUpdateInfo) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+            toast(tr("Lütfen bu uygulamadan kurulum izni verin.", "Please allow app installs from this source."))
+            startActivity(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+            )
+            return
+        }
+
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(16), dp(20), dp(8))
+        }
+        val label = TextView(this).apply {
+            text = tr("İndiriliyor... 0%", "Downloading... 0%")
+            setPadding(0, 0, 0, dp(10))
+        }
+        val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            isIndeterminate = false
+            max = 100
+            progress = 0
+        }
+        box.addView(label)
+        box.addView(bar)
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(tr("Güncelleme İndiriliyor", "Downloading Update"))
+            .setView(box)
+            .setCancelable(false)
+            .show()
+
+        scope.launch {
+            try {
+                val apkFile = File(File(cacheDir, "updates"), info.apkName)
+                withContext(Dispatchers.IO) {
+                    PeerClient.downloadApk(info.apkDownloadUrl, apkFile) { pct ->
+                        runOnUiThread {
+                            bar.progress = pct
+                            label.text = tr("İndiriliyor... $pct%", "Downloading... $pct%")
+                        }
+                    }
+                }
+                dialog.dismiss()
+                val apkUri = FileProvider.getUriForFile(
+                    this@MainActivity,
+                    "$packageName.fileprovider",
+                    apkFile
+                )
+                val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(apkUri, "application/vnd.android.package-archive")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                startActivity(installIntent)
+            } catch (e: Exception) {
+                dialog.dismiss()
+                toast(tr("İndirme başarısız: ${e.message}", "Download failed: ${e.message}"))
             }
         }
     }

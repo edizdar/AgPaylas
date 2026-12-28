@@ -144,17 +144,109 @@ object PeerClient {
         return conn.responseCode
     }
 
-    fun checkLatestRelease(): Pair<String, String>? {
+    data class AndroidUpdateInfo(
+        val tagName: String,
+        val apkName: String,
+        val apkDownloadUrl: String,
+        val apkSize: Long
+    )
+
+    private fun isNewerVersion(remoteTag: String, current: String): Boolean {
+        val r = remoteTag.trim().removePrefix("v").split(".").map { it.toIntOrNull() ?: 0 }
+        val c = current.trim().removePrefix("v").split(".").map { it.toIntOrNull() ?: 0 }
+        for (i in 0..2) {
+            val rv = r.getOrElse(i) { 0 }
+            val cv = c.getOrElse(i) { 0 }
+            if (rv != cv) return rv > cv
+        }
+        return false
+    }
+
+    /**
+     * Checks GitHub Releases for the newest release that actually contains an .apk asset.
+     * Desktop-only releases (without an APK) are ignored so Android never shows false updates.
+     */
+    fun checkLatestAndroidUpdate(currentVersion: String): AndroidUpdateInfo? {
         return try {
-            val conn = (URL("https://api.github.com/repos/edizdar/AgPaylas/releases/latest").openConnection() as HttpURLConnection).apply {
-                connectTimeout = 3000
-                readTimeout = 3000
+            val conn = (URL("https://api.github.com/repos/edizdar/AgPaylas/releases?per_page=10").openConnection() as HttpURLConnection).apply {
+                connectTimeout = 4000
+                readTimeout = 4000
+                setRequestProperty("Accept", "application/vnd.github+json")
             }
             if (conn.responseCode !in 200..299) return null
-            val o = JSONObject(conn.inputStream.bufferedReader().readText())
-            o.optString("tag_name") to o.optString("html_url")
+            val arr = org.json.JSONArray(conn.inputStream.bufferedReader().readText())
+            for (i in 0 until arr.length()) {
+                val rel = arr.getJSONObject(i)
+                if (rel.optBoolean("draft") || rel.optBoolean("prerelease")) continue
+                val tag = rel.optString("tag_name").trim()
+                val assets = rel.optJSONArray("assets") ?: continue
+                for (j in 0 until assets.length()) {
+                    val a = assets.getJSONObject(j)
+                    val name = a.optString("name")
+                    val dlUrl = a.optString("browser_download_url")
+                    if (name.endsWith(".apk", ignoreCase = true) && dlUrl.startsWith("https://")) {
+                        if (isNewerVersion(tag, currentVersion)) {
+                            return AndroidUpdateInfo(tag, name, dlUrl, a.optLong("size", 0L))
+                        }
+                        // First (newest) APK release is not newer than currentVersion
+                        return null
+                    }
+                }
+            }
+            null
         } catch (_: Exception) {
             null
+        }
+    }
+
+    fun downloadApk(downloadUrl: String, destFile: File, onProgress: (Int) -> Unit) {
+        destFile.parentFile?.mkdirs()
+        val tmpFile = File(destFile.parentFile, destFile.name + ".part")
+        var url = downloadUrl
+        var conn: HttpURLConnection? = null
+        var redirects = 0
+        while (redirects < 5) {
+            conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 10000
+                readTimeout = 30000
+                instanceFollowRedirects = false
+            }
+            val code = conn.responseCode
+            if (code in listOf(301, 302, 303, 307, 308)) {
+                val loc = conn.getHeaderField("Location") ?: break
+                conn.disconnect()
+                url = loc
+                redirects++
+            } else {
+                break
+            }
+        }
+        val activeConn = conn ?: throw Exception("Connection failed")
+        if (activeConn.responseCode !in 200..299) {
+            throw Exception("HTTP ${activeConn.responseCode}")
+        }
+        val total = activeConn.contentLengthLong.coerceAtLeast(1L)
+        var readTotal = 0L
+        var lastPct = -1
+        activeConn.inputStream.use { inp ->
+            FileOutputStream(tmpFile).use { out ->
+                val buf = ByteArray(16 * 1024)
+                while (true) {
+                    val n = inp.read(buf)
+                    if (n <= 0) break
+                    out.write(buf, 0, n)
+                    readTotal += n
+                    val pct = ((readTotal * 100L) / total).toInt().coerceIn(0, 100)
+                    if (pct != lastPct) {
+                        lastPct = pct
+                        onProgress(pct)
+                    }
+                }
+            }
+        }
+        if (destFile.exists()) destFile.delete()
+        if (!tmpFile.renameTo(destFile)) {
+            throw Exception("Failed to finalize APK file")
         }
     }
 }

@@ -5,7 +5,7 @@
 <h1 align="center">AğPaylaş (LanShare)</h1>
 
 <p align="center">
-  <strong>Masaüstü / Desktop: v1.0.3 · Android/TV &amp; iOS: v1.0.2</strong> · Windows · Linux · macOS · Android · Android TV · iOS (SwiftUI + PWA) · Web<br/>
+  <strong>v1.0.3</strong> · Windows · Linux · macOS · Android · Android TV · iOS (SwiftUI + PWA) · Web<br/>
   Aynı ağda PIN olmadan otomatik tanıma, klasör paylaşımı, indirme ve düzenleme.<br/>
   Zero-config, PIN-free LAN folder sharing, browsing, downloading, and editing.
 </p>
@@ -28,7 +28,7 @@
 | Linux (ARM64) | `v1.0.3` | `AgPaylas-v1.0.3-linux-arm64` | Raspberry Pi / ARM sunucular |
 | macOS (Intel) | `v1.0.3` | `AgPaylas-v1.0.3-macos-amd64` | `osascript` yerel klasör seçici |
 | macOS (Apple Silicon) | `v1.0.3` | `AgPaylas-v1.0.3-macos-arm64` | M1/M2/M3/M4 |
-| Android / Android TV | `v1.0.2` | `AgPaylas-v1.0.2.apk` | Evrensel APK (değişmedi / unchanged) |
+| Android / Android TV | `v1.0.3` | `AgPaylas-v1.0.3.apk` | Evrensel APK (`LEANBACK` + D-Pad + uygulama içi güncelleme) |
 | iOS | `v1.0.2` | `apps/ios/` veya Safari PWA | macOS+Xcode veya **Paylaş → Ana Ekrana Ekle** |
 | Windows Güvenlik Duvarı | `v1.0.3` | `agpaylas-firewall.bat` | TCP `45455` + UDP `45454` izin yardımcısı |
 

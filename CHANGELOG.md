@@ -4,11 +4,17 @@ All notable changes to **AğPaylaş (LanShare)** are documented here.
 
 ---
 
-## [v1.0.3] — 2026-12-28 (Masaüstü / Desktop: Windows, Linux, macOS, Web UI)
+## [v1.0.3] — 2026-12-28 (Masaüstü & Android/TV / Desktop & Android/TV)
 
 ### Yeni Özellikler / New Features
 - **TR:** Paylaşılan klasör ve alt klasörlerinde (2000 öğeye kadar) Windows Explorer / OS üzerinden kopyala-yapıştır, yeniden adlandırma ve silme işlemlerini **1.5 sn** içinde algılayıp SSE ile anlık yenileyen `StartFolderWatcher` eklendi.
 - **EN:** Added `StartFolderWatcher` to detect external OS changes (copy/paste, rename, delete) inside the shared folder and subfolders within **1.5s** and push SSE refreshes automatically.
+- **TR:** Android / Android TV uygulamasına uygulama içi güncelleme kontrolü ve APK indirme/kurulum (`FileProvider` + `REQUEST_INSTALL_PACKAGES` + ilerleme çubuğu) eklendi.
+- **EN:** Added in-app Android / Android TV update checking and direct APK download/install (`FileProvider` + `REQUEST_INSTALL_PACKAGES` + progress bar).
+
+### Hata Düzeltmeleri / Bug Fixes
+- **TR:** Android güncelleme kontrolünün `.apk` içermeyen masaüstü sürümlerinde yanlış uyarı vermesi düzeltildi; artık yalnızca `.apk` dosyası içeren en son sürüm kontrol edilir.
+- **EN:** Fixed Android update checker showing false updates for desktop-only releases; it now only checks the latest release containing an `.apk` asset.
 
 ### İyileştirmeler / Improvements
 - **TR:** Masaüstü/Web arayüzü sadeleştirildi: sol ayar formu, cihaz adı/kaydet butonu ve erişim modu açılır menüsü kaldırıldı; tek **Paylaşım Çubuğu** (`Klasör Seç`, `Aç`, kopyalanabilir LAN adresi) + kompakt **Ağdaki Cihazlar** şeridi + temiz dosya listesi bırakıldı.
@@ -16,7 +22,7 @@ All notable changes to **AğPaylaş (LanShare)** are documented here.
 - **TR:** Web arayüzüne 3 sn yedek canlı liste yenilemesi eklendi.
 - **EN:** Added a 3s fallback live file list refresh in the Web UI.
 
-> **Not / Note:** Android / Android TV APK ve iOS SwiftUI kaynak kodu bu sürümde değişmediği için **`v1.0.2`** sürümünde kalmıştır.
+> **Not / Note:** iOS SwiftUI kaynak kodu (`apps/ios/`) bu sürümde değişmediği için **`v1.0.2`** sürümünde kalmıştır.
 
 ---
 
