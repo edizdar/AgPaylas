@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0284c7" />
+  <title>AğPaylaş — LAN File Sharing</title>
+  <link rel="icon" href="/assets/favicon.ico" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <button id="menuToggle" class="icon-btn mobile-only" type="button" aria-label="Menu">☰</button>
+        <img src="/assets/logo.svg" alt="AğPaylaş" class="brand-logo" width="36" height="36" />
+        <div class="brand-text">
+          <span class="brand-title">AğPaylaş</span>
+          <span class="brand-sub" id="versionBadge">v1.0.2</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="tr">TR</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <button id="themeToggle" class="btn btn-ghost" type="button" title="Theme">◐</button>
+        <button id="aboutBtn" class="btn btn-ghost" type="button" data-i18n="about">Hakkında</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside id="sidebar" class="sidebar">
+        <section class="panel" id="localSettingsPanel" hidden>
+          <div class="panel-head">
+            <h2 data-i18n="thisDevice">Bu Cihaz</h2>
+            <span class="badge badge-online" data-i18n="sharing">Paylaşımda</span>
+          </div>
+          <div class="field">
+            <label for="deviceNameInput" data-i18n="deviceName">Cihaz Adı</label>
+            <input id="deviceNameInput" type="text" maxlength="64" />
+          </div>
+          <div class="field">
+            <label data-i18n="sharedFolder">Paylaşılan Klasör</label>
+            <div class="folder-box">
+              <span id="sharedPathText" class="mono small truncate">—</span>
+              <div class="btn-row">
+                <button id="pickFolderBtn" class="btn btn-primary btn-sm" type="button" data-i18n="chooseFolder">Klasör Seç</button>
+                <button id="openFolderBtn" class="btn btn-ghost btn-sm" type="button" data-i18n="openFolder">Aç</button>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="accessModeSelect" data-i18n="accessMode">Erişim Modu</label>
+            <select id="accessModeSelect">
+              <option value="full" data-i18n="modeFull">Tam Erişim (Okuma/Yükleme/Düzenleme)</option>
+              <option value="read_upload" data-i18n="modeReadUpload">Okuma ve Yükleme</option>
+              <option value="read_only" data-i18n="modeReadOnly">Salt Okunur</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="accessAddress">Ağ Erişim Adresi</label>
+            <div id="localUrlsList" class="url-list"></div>
+          </div>
+          <button id="saveSettingsBtn" class="btn btn-primary btn-block" type="button" data-i18n="saveSettings">Ayarları Kaydet</button>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 data-i18n="devices">Ağdaki Cihazlar</h2>
+            <span id="peerCountBadge" class="badge">0</span>
+          </div>
+          <p class="hint" data-i18n="autoPairHint">PIN gerekmez; aynı ağdaki cihazlar otomatik tanınır ve eşleştirilir.</p>
+          <div id="peersList" class="peers-list"></div>
+          <div class="manual-connect" id="manualConnectBox" hidden>
+            <input id="manualIpInput" type="text" placeholder="192.168.1.25:45455" />
+            <button id="manualConnectBtn" class="btn btn-ghost btn-sm" type="button" data-i18n="connect">Bağlan</button>
+          </div>
+        </section>
+      </aside>
+
+      <main class="workspace">
+        <div class="explorer-head">
+          <div class="active-device">
+            <span id="activeDeviceIcon" class="device-dot">💻</span>
+            <div>
+              <h1 id="activeDeviceName">AğPaylaş</h1>
+              <div id="activeDeviceMeta" class="small muted"></div>
+            </div>
+          </div>
+          <div class="toolbar">
+            <input id="searchInput" class="search-input" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="Dosya veya klasör ara..." />
+            <select id="sortSelect" class="sort-select" aria-label="Sort">
+              <option value="name" data-i18n="sortName">Ada göre</option>
+              <option value="size" data-i18n="sortSize">Boyuta göre</option>
+              <option value="date" data-i18n="sortDate">Tarihe göre</option>
+            </select>
+            <button id="refreshBtn" class="btn btn-ghost" type="button" data-i18n="refresh">Yenile</button>
+            <button id="newFolderBtn" class="btn btn-ghost" type="button" data-i18n="newFolder">+ Klasör</button>
+            <button id="downloadZipBtn" class="btn btn-ghost" type="button" data-i18n="downloadZip">ZIP İndir</button>
+            <label id="uploadBtnLabel" class="btn btn-primary upload-btn">
+              <span data-i18n="upload">Yükle</span>
+              <input id="uploadInput" type="file" multiple hidden />
+            </label>
+          </div>
+        </div>
+
+        <nav id="breadcrumbs" class="breadcrumbs" aria-label="Breadcrumb"></nav>
+
+        <div id="dropZone" class="drop-zone">
+          <div id="uploadProgress" class="upload-progress" hidden>
+            <div class="progress-bar"><div id="uploadProgressFill" class="progress-fill"></div></div>
+            <span id="uploadProgressText" class="small"></span>
+          </div>
+          <div id="fileListContainer" class="file-list-wrap"></div>
+          <div id="dropOverlay" class="drop-overlay" hidden>
+            <span data-i18n="dropFilesHere">Dosyaları yüklemek için buraya bırakın</span>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <span>
+        <strong>AğPaylaş</strong> <span id="footerVersion">v1.0.2</span> · MIT License ·
+        <span data-i18n="developer">Geliştirici</span>:
+        <a href="https://www.eroldizdar.tr" target="_blank" rel="noopener noreferrer">Erol Dizdar</a>
+        (<a href="https://www.eroldizdar.tr" target="_blank" rel="noopener noreferrer">https://www.eroldizdar.tr</a>)
+      </span>
+      <button id="footerUpdateBtn" class="link-btn" type="button" data-i18n="checkUpdates">Güncellemeleri Kontrol Et</button>
+    </footer>
+  </div>
+
+  <!-- Text Editor Modal -->
+  <div id="editorModal" class="modal" hidden>
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <div>
+          <h3 id="editorTitle">file.txt</h3>
+          <span id="editorMeta" class="small muted"></span>
+        </div>
+        <button class="icon-btn" data-close="editorModal" type="button">✕</button>
+      </div>
+      <textarea id="editorTextarea" class="editor-area" spellcheck="false"></textarea>
+      <div class="modal-foot">
+        <span id="editorStatus" class="small muted"></span>
+        <div class="btn-row">
+          <button class="btn btn-ghost" data-close="editorModal" type="button" data-i18n="cancel">İptal</button>
+          <button id="editorSaveBtn" class="btn btn-primary" type="button" data-i18n="save">Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div id="previewModal" class="modal" hidden>
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <h3 id="previewTitle">Preview</h3>
+        <button class="icon-btn" data-close="previewModal" type="button">✕</button>
+      </div>
+      <div id="previewBody" class="preview-body"></div>
+      <div class="modal-foot">
+        <a id="previewDownloadLink" class="btn btn-primary" href="#" download data-i18n="download">İndir</a>
+        <button class="btn btn-ghost" data-close="previewModal" type="button" data-i18n="close">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div id="aboutModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="brand">
+          <img src="/assets/logo.svg" alt="AğPaylaş" width="40" height="40" />
+          <div>
+            <h3>AğPaylaş (LanShare)</h3>
+            <span id="aboutVersion" class="small muted">v1.0.2</span>
+          </div>
+        </div>
+        <button class="icon-btn" data-close="aboutModal" type="button">✕</button>
+      </div>
+      <div class="about-body">
+        <p data-i18n="aboutDesc">Aynı yerel ağda (Wi-Fi/Ethernet) Windows, Android, Android TV ve tarayıcılar arası PIN gerektirmeden otomatik cihaz tanıma ve klasör paylaşımı.</p>
+        <div class="info-grid">
+          <span class="muted" data-i18n="developer">Geliştirici</span>
+          <span><strong>Erol Dizdar</strong> — <a href="https://www.eroldizdar.tr" target="_blank" rel="noopener noreferrer">https://www.eroldizdar.tr</a></span>
+          <span class="muted" data-i18n="license">Lisans</span>
+          <span>MIT License</span>
+          <span class="muted" data-i18n="updateStatus">Güncelleme Durumu</span>
+          <span id="updateStatusText" class="small">—</span>
+        </div>
+        <div id="updateBanner" class="update-banner" hidden></div>
+      </div>
+      <div class="modal-foot">
+        <button id="checkUpdatesBtn" class="btn btn-primary" type="button" data-i18n="checkUpdates">Güncellemeleri Kontrol Et</button>
+        <button class="btn btn-ghost" data-close="aboutModal" type="button" data-i18n="close">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

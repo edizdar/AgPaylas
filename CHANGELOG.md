@@ -1,0 +1,51 @@
+# Changelog / Sürüm Geçmişi
+
+All notable changes to **AğPaylaş (LanShare)** are documented here.
+
+---
+
+## [v1.0.2] — 2026-12-28
+
+### Hata Düzeltmeleri / Bug Fixes
+- **TR:** Android `ShareForegroundService` ile `MainActivity` arasındaki UDP `45454` port çakışması giderildi (`listen = false` ile servis yalnızca beacon yayını yapar).
+- **EN:** Fixed UDP port `45454` collision between `ShareForegroundService` and `MainActivity` (`listen = false` keeps the service beacon-only).
+- **TR:** Android `PeerClient` dosya yüklemesinde Türkçe karakterlerin (`ğ, ü, ş, ı, ö, ç`) bozulmasına yol açan `writeBytes` hatası UTF-8 ile düzeltildi.
+- **EN:** Fixed corrupted UTF-8 filenames during Android multipart uploads by writing headers in UTF-8 bytes instead of `DataOutputStream.writeBytes`.
+- **TR:** Android `.zip` indirme sırasında bağlantı kesilmesinin yol açabileceği yakalanmamış `IOException` hatası kapatıldı.
+- **EN:** Caught stream errors safely in Android `.zip` export thread when a client disconnects mid-transfer.
+- **TR:** Android gömülü bilgi sayfasına HTML kaçışı (`escapeHtml`) ve geçersiz `Range` başlıklarına `416` yanıtı eklendi.
+- **EN:** Added HTML escaping (`escapeHtml`) to the Android status page and proper `416` bounds handling for invalid `Range` headers.
+- **TR:** Web arayüzünde güncelleme bandı `innerHTML` yerine güvenli DOM düğümleriyle oluşturuldu; otomatik yenilemenin aktif `deviceName` / `accessMode` alanlarını ezmesi engellendi.
+- **EN:** Replaced `innerHTML` in the Web UI update banner with safe DOM nodes and prevented 4-second polling from overwriting focused settings inputs.
+- **TR:** iOS SwiftUI istemcisinde `&`, `+`, `#` karakterli dosya adları için RFC 3986 sorgu kodlaması uygulandı.
+- **EN:** Applied strict RFC 3986 query value encoding in the iOS SwiftUI client for filenames containing `&`, `+`, or `#`.
+
+### İyileştirmeler / Improvements
+- **TR:** Güncelleme kontrolü API adresi gerçek depoya (`edizdar/AgPaylas`) yönlendirildi.
+- **EN:** Updated the in-app release check endpoint to `edizdar/AgPaylas`.
+
+---
+
+## [v1.0.1] — 2026-12-28
+
+### Yeni Özellikler / New Features
+- **TR:** Linux (`amd64`, `arm64`) ve macOS (`amd64`, `arm64`) yerel çapraz derleme desteği eklendi (`zenity`/`kdialog`/`xdg-open` ve `osascript`/`open`).
+- **EN:** Added native cross-compiled binaries for Linux (`amd64`, `arm64`) and macOS (`amd64`, `arm64`).
+- **TR:** iOS için Xcode'a hazır SwiftUI istemci kaynak projesi (`apps/ios/`) ve Safari PWA desteği eklendi.
+- **EN:** Added an Xcode-ready SwiftUI iOS client (`apps/ios/`) alongside instant Safari PWA support.
+
+### İyileştirmeler / Improvements
+- **TR:** `169.254.x.x` (APIPA) adresleri yerel URL listesinden filtrelendi; platform adı `runtime.GOOS` ile dinamik raporlandı.
+- **EN:** Filtered APIPA (`169.254.x.x`) addresses from LAN URL listings and detected platform dynamically via `runtime.GOOS`.
+
+---
+
+## [v1.0.0] — 2026-12-28 — İlk Sürüm / Initial Release
+
+### Yeni Özellikler / New Features
+- **TR:** PIN gerektirmeyen, UDP `45454` otomatik cihaz keşfi ve kalıcı `deviceId` eşleştirme.
+- **EN:** Zero-config, PIN-free UDP `45454` device discovery and persistent `deviceId` auto-pairing.
+- **TR:** Windows (`AgPaylas.exe`) ve evrensel Android / Android TV (`AgPaylas.apk`) çift yönlü klasör paylaşımı, dosya yükleme/indirme, klasör `.zip`, video akışı (`Range`), çakışma kontrollü metin editörü ve gömülü responsive Web UI.
+- **EN:** Bidirectional LAN folder sharing for Windows (`AgPaylas.exe`) and universal Android / Android TV (`AgPaylas.apk`), with upload/download, streaming `.zip`, `Range` video playback, conflict-safe text editing, and embedded responsive Web UI.
+- **TR:** `TR` / `EN` çift dil, koyu/açık tema, özel logo/simgeler, MIT lisansı ve çevrimdışında sessiz güncelleme kontrolü.
+- **EN:** Bilingual `TR` / `EN` UI, light/dark themes, custom branding assets, MIT license, and non-blocking offline-safe update checks.

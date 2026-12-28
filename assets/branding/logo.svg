@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="AğPaylaş Logo">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F766E"/>
+      <stop offset="55%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="folderGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="88" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="4" stroke-dasharray="10 10"/>
+  <path d="M58 96a16 16 0 0 1 16-16h34l16 18h58a16 16 0 0 1 16 16v60a18 18 0 0 1-18 18H76a18 18 0 0 1-18-18V96z" fill="url(#folderGrad)"/>
+  <path d="M98 144h48m0 0-16-16m16 16-16 16" fill="none" stroke="#0284C7" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M158 124h-48m0 0 16-16m-16 16 16 16" fill="none" stroke="#0F766E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="64" cy="64" r="14" fill="#38BDF8" stroke="#FFFFFF" stroke-width="5"/>
+  <circle cx="192" cy="64" r="14" fill="#2DD4BF" stroke="#FFFFFF" stroke-width="5"/>
+  <circle cx="192" cy="192" r="14" fill="#FBBF24" stroke="#FFFFFF" stroke-width="5"/>
+</svg>

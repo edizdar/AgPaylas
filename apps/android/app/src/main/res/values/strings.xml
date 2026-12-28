@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AğPaylaş</string>
+    <string name="notif_channel">AğPaylaş Paylaşım Servisi</string>
+    <string name="notif_title">AğPaylaş aktif</string>
+    <string name="stop_sharing">Durdur</string>
+</resources>

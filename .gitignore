@@ -1,0 +1,13 @@
+# Build artifacts & caches
+dist/
+apps/windows/webui/
+apps/android/.gradle/
+apps/android/build/
+apps/android/app/build/
+apps/android/local.properties
+apps/android/.idea/
+*.iml
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
