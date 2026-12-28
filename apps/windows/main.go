@@ -84,6 +84,7 @@ func main() {
 	disc.Start(ctx)
 
 	srv := server.New(store, disc, actualPort, webSub)
+	srv.StartFolderWatcher(ctx)
 	httpSrv := &http.Server{Handler: srv.Handler()}
 
 	go func() {

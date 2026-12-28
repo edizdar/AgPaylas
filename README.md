@@ -5,7 +5,7 @@
 <h1 align="center">AğPaylaş (LanShare)</h1>
 
 <p align="center">
-  <strong>v1.0.2</strong> · Windows · Linux · macOS · Android · Android TV · iOS (SwiftUI + PWA) · Web<br/>
+  <strong>Masaüstü / Desktop: v1.0.3 · Android/TV &amp; iOS: v1.0.2</strong> · Windows · Linux · macOS · Android · Android TV · iOS (SwiftUI + PWA) · Web<br/>
   Aynı ağda PIN olmadan otomatik tanıma, klasör paylaşımı, indirme ve düzenleme.<br/>
   Zero-config, PIN-free LAN folder sharing, browsing, downloading, and editing.
 </p>
@@ -19,18 +19,18 @@
 
 ---
 
-## İndirmeler / Downloads (`v1.0.2`)
+## İndirmeler / Downloads
 
-| Platform | Dosya / File | Not / Note |
-| --- | --- | --- |
-| Windows (x64) | `AgPaylas-v1.0.2-windows-amd64.exe` | Taşınabilir tek dosya / Portable single binary |
-| Linux (x64) | `AgPaylas-v1.0.2-linux-amd64` | `chmod +x` ile çalıştırın (`zenity`/`kdialog`) |
-| Linux (ARM64) | `AgPaylas-v1.0.2-linux-arm64` | Raspberry Pi / ARM sunucular |
-| macOS (Intel) | `AgPaylas-v1.0.2-macos-amd64` | `osascript` yerel klasör seçici |
-| macOS (Apple Silicon) | `AgPaylas-v1.0.2-macos-arm64` | M1/M2/M3/M4 |
-| Android / Android TV | `AgPaylas-v1.0.2.apk` | Evrensel APK (`LEANBACK` + D-Pad odak) |
-| iOS | `apps/ios/` veya Safari PWA | macOS+Xcode veya **Paylaş → Ana Ekrana Ekle** |
-| Windows Güvenlik Duvarı | `agpaylas-firewall.bat` | TCP `45455` + UDP `45454` izin yardımcısı |
+| Platform | Sürüm / Version | Dosya / File | Not / Note |
+| --- | --- | --- | --- |
+| Windows (x64) | `v1.0.3` | `AgPaylas-v1.0.3-windows-amd64.exe` | Taşınabilir tek dosya / Portable single binary |
+| Linux (x64) | `v1.0.3` | `AgPaylas-v1.0.3-linux-amd64` | `chmod +x` ile çalıştırın (`zenity`/`kdialog`) |
+| Linux (ARM64) | `v1.0.3` | `AgPaylas-v1.0.3-linux-arm64` | Raspberry Pi / ARM sunucular |
+| macOS (Intel) | `v1.0.3` | `AgPaylas-v1.0.3-macos-amd64` | `osascript` yerel klasör seçici |
+| macOS (Apple Silicon) | `v1.0.3` | `AgPaylas-v1.0.3-macos-arm64` | M1/M2/M3/M4 |
+| Android / Android TV | `v1.0.2` | `AgPaylas-v1.0.2.apk` | Evrensel APK (değişmedi / unchanged) |
+| iOS | `v1.0.2` | `apps/ios/` veya Safari PWA | macOS+Xcode veya **Paylaş → Ana Ekrana Ekle** |
+| Windows Güvenlik Duvarı | `v1.0.3` | `agpaylas-firewall.bat` | TCP `45455` + UDP `45454` izin yardımcısı |
 
 ---
 

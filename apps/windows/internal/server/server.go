@@ -2,6 +2,9 @@ package server
 
 import (
 	"archive/zip"
+	"context"
+	"crypto/sha1"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -139,6 +142,54 @@ func (s *Server) notifyRefresh() {
 		}
 	}
 	s.sseMu.Unlock()
+}
+
+// StartFolderWatcher monitors the shared directory for external OS changes
+// (e.g., files pasted or deleted in Windows Explorer) and pushes SSE refreshes.
+func (s *Server) StartFolderWatcher(ctx context.Context) {
+	go func() {
+		lastSig := ""
+		lastRoot := ""
+		ticker := time.NewTicker(1500 * time.Millisecond)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				root := s.store.Get().SharePath
+				sig := dirSignature(root)
+				if lastSig != "" && (root != lastRoot || sig != lastSig) {
+					s.notifyRefresh()
+				}
+				lastRoot = root
+				lastSig = sig
+			}
+		}
+	}()
+}
+
+func dirSignature(dir string) string {
+	h := sha1.New()
+	count := 0
+	const maxEntries = 2000
+	_ = filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if count >= maxEntries {
+			return filepath.SkipAll
+		}
+		count++
+		info, ierr := d.Info()
+		if ierr != nil {
+			return nil
+		}
+		rel, _ := filepath.Rel(dir, path)
+		_, _ = fmt.Fprintf(h, "%s|%t|%d|%d\n", rel, d.IsDir(), info.Size(), info.ModTime().UnixNano())
+		return nil
+	})
+	return hex.EncodeToString(h.Sum(nil))
 }
 
 func (s *Server) handleInfo(w http.ResponseWriter, r *http.Request) {

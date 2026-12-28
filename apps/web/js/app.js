@@ -157,35 +157,28 @@ function renderLocalPanel() {
   if (!state.isLocal || !state.localInfo) return;
   $("localSettingsPanel").hidden = false;
   $("manualConnectBox").hidden = false;
-  const nameEl = $("deviceNameInput");
-  if (document.activeElement !== nameEl) {
-    nameEl.value = state.localInfo.name || "";
-  }
   $("sharedPathText").textContent = state.localInfo.sharePath || t("noFolderSelected");
-  const modeEl = $("accessModeSelect");
-  if (document.activeElement !== modeEl) {
-    modeEl.value = state.localInfo.accessMode || "full";
-  }
   const list = $("localUrlsList");
   list.innerHTML = "";
-  (state.localInfo.urls || []).forEach((u) => {
+  const primaryUrl = (state.localInfo.urls || [])[0];
+  if (primaryUrl) {
     const row = document.createElement("div");
     row.className = "url-chip";
     const span = document.createElement("span");
-    span.textContent = u;
+    span.textContent = primaryUrl;
     const btn = document.createElement("button");
     btn.className = "btn btn-ghost btn-sm";
     btn.type = "button";
     btn.textContent = t("copy");
     btn.onclick = async () => {
       try {
-        await navigator.clipboard.writeText(u);
+        await navigator.clipboard.writeText(primaryUrl);
         toast(t("copied"), "success");
       } catch {}
     };
     row.append(span, btn);
     list.appendChild(row);
-  });
+  }
 }
 
 function renderPeers() {
@@ -265,7 +258,6 @@ function renderPeers() {
       updateActiveHeader();
       connectSSE();
       loadFiles("");
-      $("sidebar").classList.remove("open");
     };
     card.onclick = selectPeer;
     card.onkeydown = (e) => {
@@ -701,7 +693,6 @@ function bindEvents() {
   });
 
   $("themeToggle").onclick = () => applyTheme(state.theme === "dark" ? "light" : "dark");
-  $("menuToggle").onclick = () => $("sidebar").classList.toggle("open");
   $("aboutBtn").onclick = () => { $("aboutModal").hidden = false; };
   $("footerUpdateBtn").onclick = () => { $("aboutModal").hidden = false; checkUpdates(false); };
   $("checkUpdatesBtn").onclick = () => checkUpdates(false);
@@ -712,19 +703,12 @@ function bindEvents() {
 
   $("refreshBtn").onclick = () => loadFiles(state.currentPath);
   $("newFolderBtn").onclick = createFolder;
-  $("downloadZipBtn").onclick = () => {
-    window.location.href = apiUrl(`/api/download-zip?path=${encodeURIComponent(state.currentPath)}`);
-  };
   $("uploadInput").onchange = (e) => {
     uploadFiles(e.target.files);
     e.target.value = "";
   };
   $("searchInput").oninput = (e) => {
     state.search = e.target.value;
-    renderFiles();
-  };
-  $("sortSelect").onchange = (e) => {
-    state.sort = e.target.value;
     renderFiles();
   };
   $("editorSaveBtn").onclick = saveEditor;
@@ -745,24 +729,6 @@ function bindEvents() {
   $("openFolderBtn").onclick = async () => {
     try {
       await fetchJson("/api/local/open-folder", { method: "POST" });
-    } catch (err) {
-      toast(err.message, "error");
-    }
-  };
-
-  $("saveSettingsBtn").onclick = async () => {
-    try {
-      await fetchJson("/api/local/config", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: $("deviceNameInput").value.trim(),
-          accessMode: $("accessModeSelect").value,
-          language: state.lang
-        })
-      });
-      await refreshLocalStatus();
-      toast(t("settingsSaved"), "success");
     } catch (err) {
       toast(err.message, "error");
     }
@@ -822,6 +788,10 @@ async function init() {
   if (state.isLocal) {
     setInterval(() => refreshLocalStatus().catch(() => {}), 4000);
   }
+  // Fallback live refresh so OS Explorer changes always appear quickly
+  setInterval(() => {
+    if ($("editorModal").hidden) loadFiles(state.currentPath);
+  }, 3000);
   // Non-blocking update check; silent when offline
   setTimeout(() => checkUpdates(true), 2000);
 }

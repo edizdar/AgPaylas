@@ -14,7 +14,7 @@ import (
 
 const (
 	AppName         = "AğPaylaş"
-	Version         = "1.0.2"
+	Version         = "1.0.3"
 	ProtocolVersion = 1
 	DefaultHTTPPort = 45455
 	DiscoveryPort   = 45454

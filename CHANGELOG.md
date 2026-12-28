@@ -4,6 +4,22 @@ All notable changes to **AğPaylaş (LanShare)** are documented here.
 
 ---
 
+## [v1.0.3] — 2026-12-28 (Masaüstü / Desktop: Windows, Linux, macOS, Web UI)
+
+### Yeni Özellikler / New Features
+- **TR:** Paylaşılan klasör ve alt klasörlerinde (2000 öğeye kadar) Windows Explorer / OS üzerinden kopyala-yapıştır, yeniden adlandırma ve silme işlemlerini **1.5 sn** içinde algılayıp SSE ile anlık yenileyen `StartFolderWatcher` eklendi.
+- **EN:** Added `StartFolderWatcher` to detect external OS changes (copy/paste, rename, delete) inside the shared folder and subfolders within **1.5s** and push SSE refreshes automatically.
+
+### İyileştirmeler / Improvements
+- **TR:** Masaüstü/Web arayüzü sadeleştirildi: sol ayar formu, cihaz adı/kaydet butonu ve erişim modu açılır menüsü kaldırıldı; tek **Paylaşım Çubuğu** (`Klasör Seç`, `Aç`, kopyalanabilir LAN adresi) + kompakt **Ağdaki Cihazlar** şeridi + temiz dosya listesi bırakıldı.
+- **EN:** Simplified the desktop/web UI: removed the cluttered sidebar settings form, device name/save button, and access mode dropdown; replaced with a single **Share Bar**, compact **Network Devices** strip, and clean file list.
+- **TR:** Web arayüzüne 3 sn yedek canlı liste yenilemesi eklendi.
+- **EN:** Added a 3s fallback live file list refresh in the Web UI.
+
+> **Not / Note:** Android / Android TV APK ve iOS SwiftUI kaynak kodu bu sürümde değişmediği için **`v1.0.2`** sürümünde kalmıştır.
+
+---
+
 ## [v1.0.2] — 2026-12-28
 
 ### Hata Düzeltmeleri / Bug Fixes
